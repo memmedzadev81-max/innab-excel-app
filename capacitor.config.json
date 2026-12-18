@@ -1,0 +1,17 @@
+{
+  "appId": "az.innab.excel",
+  "appName": "İnnab Excel",
+  "webDir": "www",
+  "server": {
+    "url": "https://innab-excel-az.wordbrick.workers.dev",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

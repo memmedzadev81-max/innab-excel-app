@@ -1,0 +1,72 @@
+# İnnab Excel APK-nı GitHub serverində avtomatik qurur.
+# Hər "main" budağına yükləmədə yeni APK hazırlanır və "Releases" səhifəsinə qoyulur,
+# daimi link: https://github.com/<hesab>/innab-excel-app/releases/latest/download/InnabExcel.apk
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Asılılıqları quraşdır
+        run: npm ci --no-audit --no-fund
+
+      - name: Android layihəsini yenilə
+        run: npx cap sync android
+
+      - name: İmza açarını hazırla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/innab.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/innab.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 yoxdur — APK sınaq açarı ilə imzalanacaq."
+          fi
+
+      - name: APK-nı qur
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/InnabExcel.apk"
+
+      - name: APK-nı yüklənə bilən fayl kimi saxla
+        uses: actions/upload-artifact@v4
+        with:
+          name: InnabExcel-apk
+          path: InnabExcel.apk
+
+      - name: Releases səhifəsində yayımla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: İnnab Excel 1.0.${{ github.run_number }}
+          body: |
+            İnnab Excel Android tətbiqi. Telefonda APK faylını yükləyin və quraşdırın
+            (lazım olsa "naməlum mənbələrdən quraşdırma"ya icazə verin).
+          files: InnabExcel.apk
+          make_latest: true

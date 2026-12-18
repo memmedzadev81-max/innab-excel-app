@@ -1,0 +1,16 @@
+{
+  "name": "innab-excel-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "İnnab Excel Android tətbiqi (saytı https://innab-excel-az.wordbrick.workers.dev ünvanından açır)",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
